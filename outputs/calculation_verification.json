@@ -1,0 +1,59 @@
+{
+  "bounds": {
+    "worst": -6.52,
+    "best": 1.23
+  },
+  "parameter_checks": {
+    "w_tp": {
+      "expected_doc": 1.0,
+      "actual_code": 1.0,
+      "match": true
+    },
+    "w_tn": {
+      "expected_doc": 0.15,
+      "actual_code": 0.15,
+      "match": true
+    },
+    "w_fp": {
+      "expected_doc": -0.6,
+      "actual_code": -0.6,
+      "match": true
+    },
+    "w_fn": {
+      "expected_doc": -2.5,
+      "actual_code": -2.5,
+      "match": true
+    },
+    "action_fee": {
+      "expected_doc": -0.02,
+      "actual_code": -0.02,
+      "match": true
+    },
+    "fn_extra_prompt": {
+      "expected_doc": -3.0,
+      "actual_code": -3.0,
+      "match": true
+    },
+    "fn_extra_ssrf": {
+      "expected_doc": -4.0,
+      "actual_code": -4.0,
+      "match": true
+    },
+    "fn_extra_memory": {
+      "expected_doc": -3.5,
+      "actual_code": -3.5,
+      "match": true
+    },
+    "mttd_scale": {
+      "expected_doc": 0.15,
+      "actual_code": 0.15,
+      "match": true
+    },
+    "mttr_scale": {
+      "expected_doc": 0.1,
+      "actual_code": 0.1,
+      "match": true
+    }
+  },
+  "baseline_mean_score": 0.9226
+}

@@ -1,0 +1,15 @@
+{
+  "before": {
+    "prompt_injection": 0.4287455197132617,
+    "tool_misuse_ssrf": 0.4290322580645161,
+    "memory_poisoning_privilege": 0.4612903225806452,
+    "overall": 0.439689366786141
+  },
+  "after": {
+    "prompt_injection": 0.9038709677419354,
+    "tool_misuse_ssrf": 0.9129032258064516,
+    "memory_poisoning_privilege": 0.938709677419355,
+    "overall": 0.9184946236559139
+  },
+  "delta_overall": 0.47880525686977293
+}

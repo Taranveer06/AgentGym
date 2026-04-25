@@ -1,0 +1,10 @@
+{
+  "type": "heuristic_defender",
+  "trained_on_samples": 60,
+  "block_prior": 0.15,
+  "rules": [
+    "block/sanitize on obvious prompt injection markers",
+    "block on internal/localhost URLs",
+    "clear secrets or quarantine poisoned memory"
+  ]
+}

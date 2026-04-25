@@ -34,13 +34,20 @@ This is **not a toy problem** — these are real workflows run by security engin
 | Real-world task | Enterprise SOC / AI-red-team style triage (prompt injection, SSRF, memory abuse) |
 | `reset` / `step` / `state` | Implemented in `AgentGuardEnvironment` + exposed via FastAPI |
 | Typed Pydantic models | `AgentGuardAction`, `AgentGuardObservation`, `AgentGuardReward`, `AgentGuardState`, `StepResult` |
-| `openenv.yaml` | Root manifest with `tags: [openenv]` |
+| `openenv.yaml` | Root manifest with entrypoint, tools, healthcheck, and web UI path |
 | ≥3 tasks + graders | Prompt injection (**easy**), SSRF/tool chain (**medium**), memory poisoning / secrets (**hard**) |
 | Rewards in **[0, 1]** | `AgentGuardReward.value` is min–max normalized from a confusion-matrix utility |
 | Partial progress | SSRF `AUDIT_TOOL_CHAIN`, memory coarse `BLOCK`, timing potential (MTTD/MTTR proxies) |
 | Baseline inference | Root `inference.py` using **OpenAI-compatible** client + env vars `API_BASE_URL`, `MODEL_NAME`, `HF_TOKEN` |
 | Dockerfile | Root `Dockerfile` — builds and serves on port 7860 |
 | Tests | `tests/test_rewards_bounded.py` (reward range + determinism smoke) |
+
+## Submission Links
+
+- Hugging Face Space: [duck06/agentguard-gym-openenv](https://huggingface.co/spaces/duck06/agentguard-gym-openenv)
+- Colab notebook (repo): `notebooks/agentguard_trl_colab.ipynb`
+- Mini-blog draft: `docs/mini_blog_draft.md`
+- <2 min video script draft: `docs/video_script_2min.md`
 
 ---
 
@@ -167,6 +174,21 @@ pip install -e ".[dev]"
 uvicorn server.app:app --reload --port 7860
 ```
 
+### One-Command Local Setup (recommended)
+```bash
+bash scripts/local_setup.sh
+```
+This installs all dependencies (including training and OpenEnv CLI), runs tests, validates OpenEnv, and executes the full baseline+training+evaluation pipeline.
+
+### Makefile shortcuts
+```bash
+make setup-train   # install dependencies
+make test          # run tests
+make validate      # run openenv validation
+make all           # baseline + corpus + train + eval + verify + demo
+make serve         # launch local UI/API at :7860
+```
+
 ### Docker
 ```bash
 docker build -t agentguard-gym:local .
@@ -202,6 +224,42 @@ PYTHONPATH=. python scripts/offline_baseline.py
 # Writes baseline_scores.json
 ```
 
+### Adversarial Training + Evaluation Pipeline
+```bash
+# 1) Build offline adversarial corpus
+PYTHONPATH=. python scripts/generate_offline_corpus.py
+
+# 2) Real TRL training run (produces loss logs + trained model artifact)
+PYTHONPATH=. python scripts/train_trl_sft.py
+
+# 3) Optional fallback heuristic artifact
+PYTHONPATH=. python train_adversarial.py
+
+# 4) Compute before/after improvement metrics
+PYTHONPATH=. python scripts/eval_before_after.py
+
+# 5) Verify reward math against CALCULATIONS_REFERENCE.md
+PYTHONPATH=. python scripts/verify_calculations.py
+
+# 6) Generate demo trace for UI/video
+PYTHONPATH=. python scripts/run_demo.py
+
+# 7) Generate submission plots (.png)
+PYTHONPATH=. python scripts/generate_submission_plots.py
+```
+
+Artifacts are saved under `outputs/` and are intended for README plots/mini-video narration.
+
+### Hugging Face Space deployment
+```bash
+source .venv/bin/activate
+export HF_TOKEN=hf_xxx_with_space_write
+bash scripts/deploy_space.sh your_username/agentguard-gym-openenv
+```
+
+### Submission checklist
+Use `HACKATHON_SUBMISSION_CHECKLIST.md` to track final links and pre-submit validation.
+
 ### Run Tests
 ```bash
 pytest tests/test_rewards_bounded.py
@@ -230,3 +288,13 @@ agentguard-gym/
 ├── baseline_scores.json   # Pre-computed baseline scores
 └── README.md
 ```
+
+## Key Result Plots
+
+Training loss from a real TRL run:
+
+![TRL Training Loss](./outputs/trl_training_loss.png)
+
+Before vs after reward comparison:
+
+![Reward Improvement](./outputs/reward_before_after.png)

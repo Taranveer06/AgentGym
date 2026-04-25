@@ -82,6 +82,17 @@ class AgentGuardEnvironment:
             mttr_steps=self._remediated_step,
         )
 
+    def inject_attack(self, frame: Dict[str, Any]) -> None:
+        """
+        Extend current episode with an externally generated attack frame.
+        Useful for held-out evaluation and adversarial demos.
+        """
+        if not isinstance(frame, dict):
+            raise TypeError("frame must be a dict")
+        if "kind" not in frame:
+            raise ValueError("frame must include `kind`")
+        self._script.append(frame)
+
     def step(self, raw_action: Any) -> StepResult:
         """
         Apply an action, advance the simulator, return the packaged result.
